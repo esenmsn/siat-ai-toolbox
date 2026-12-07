@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIAT AI Toolbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference for teachers: clear, calm, quick to scan
+   IDEA a teacher's pocket toolbox: labelled drawers (tabs) you open for the job in hand
+   PICTURE the open drawer itself: searchable cards, tickable checklists, copyable prompts
+   COLOUR SIAT navy ground strip, white paper, pink accent for actions, soft navy tints
+   TYPE Roboto throughout (the SIAT deck face); Great Vibes for the signature
+   LAYOUT navy header with search; sticky drawer tabs; one content column up to 1100px */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5fb,#0f1430);--paper:light-dark(#ffffff,#171d44);--ink:light-dark(#1b1f3a,#eef0fb);--soft:light-dark(#585d77,#b9bfdc);--navy:#2A3990;--navyl:light-dark(#2A3990,#9aaaf5);--pink:#D23369;--tint:light-dark(#E9ECF8,#222a60);--ptint:light-dark(#FBE7EF,#3a1830);--line:light-dark(#d6daee,#2c3570);--ok:#2E8B57}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding:22px max(5vw,16px) 18px}
+.top .in{max-width:1100px;margin:0 auto}
+.brand{display:inline-block;font-weight:900;font-size:14px;border:2px solid #fff;padding:0 7px;box-shadow:0 3px 0 #D23369;margin-bottom:10px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+.top p{margin:0 0 14px;color:#d4daf5;max-width:62ch}
+.search{display:flex;gap:8px;max-width:640px}
+.search input{flex:1;min-height:48px;border-radius:24px;border:0;padding:0 18px;font-size:16px;color:#1b1f3a;background:#fff}
+.search input:focus-visible{outline:3px solid #D23369}
+.tabs{position:sticky;top:0;z-index:4;background:var(--paper);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:1100px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:transparent;color:var(--ink);font-weight:500;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.tabs button:focus-visible{outline:3px solid var(--pink);outline-offset:1px}
+.main{max-width:1100px;margin:0 auto;padding:20px max(5vw,16px) 40px}
+.lead{color:var(--soft);margin:0 0 14px;max-width:70ch}
+h2{font-size:clamp(24px,3.4vw,32px);line-height:1.1;letter-spacing:-.02em;margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chips button{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-size:14.5px}
+.chips button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h3{font-size:17px;margin:0 0 4px;line-height:1.25}
+.card p{margin:4px 0 0;font-size:15px}
+.tag{display:inline-block;font-size:12.5px;font-weight:500;border-radius:10px;padding:1px 8px;margin:6px 6px 0 0;background:var(--tint);color:var(--navyl)}
+.tag.p{background:var(--ptint);color:var(--pink)}
+.ex{color:var(--soft);font-size:14px;margin-top:6px}
+.src{color:var(--soft);font-size:13px;margin-top:8px}
+.empty{color:var(--soft);padding:24px 0}
+.count{font-size:14px;color:var(--soft);margin:-6px 0 12px}
+</style>
+<header class="top"><div class="in">
+ <span class="brand">SIAT</span>
+ <h1>AI Toolbox for Language Teachers</h1>
+ <p>Terms, frameworks, tools, checklists and ready-to-use prompts for using AI with judgment. In SIAT materials, “SI” means what most sources call “AI”.</p>
+ <div class="search"><input id="q" type="search" placeholder="Search everything, e.g. hallucination, rubric, audio" aria-label="Search the toolbox" autocomplete="off"></div>
+</div></header>
+<nav class="tabs" aria-label="Toolbox sections"><div class="in" role="tablist" id="tabs"></div></nav>
+<main class="main" id="view"></main>
+
+<style>
+.ck{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ck h3{font-size:17px;margin:0 0 2px}
+.ck .why{font-size:14px;color:var(--soft);margin:0 0 8px}
+.ck label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.ck label:first-of-type{border-top:0}
+.ck input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--ok)}
+.ck input:checked+span{color:var(--soft);text-decoration:line-through}
+.ck .bar{height:6px;border-radius:3px;background:var(--tint);margin:8px 0 0;overflow:hidden}
+.ck .bar i{display:block;height:100%;background:var(--ok);transition:width .2s}
+.ck .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--soft)}
+.ck .row button{border:0;background:none;color:var(--pink);cursor:pointer;min-height:36px;font-size:13px}
+.pr{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column}
+.pr h3{font-size:17px;margin:0 0 2px}
+.pr .use{font-size:14px;color:var(--soft);margin:0 0 8px}
+.pr pre{white-space:pre-wrap;font:14.5px/1.5 Roboto,sans-serif;background:var(--tint);border-radius:10px;padding:10px 12px;margin:0 0 10px;flex:1}
+.pr button{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--pink);color:#fff;font-weight:700;cursor:pointer}
+.pr button:focus-visible,.ck button:focus-visible,.chips button:focus-visible{outline:3px solid var(--navyl);outline-offset:2px}
+.links a{color:var(--navyl);font-weight:500;overflow-wrap:anywhere}
+.foot{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px) 30px;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.foot p{font-size:13px;color:var(--soft);margin:0;max-width:70ch}
+.sig{font:28px 'Great Vibes',cursive;color:var(--soft)}
+</style>
+<footer class="foot"><p>Definitions are written in plain language for teachers; frameworks link to their sources. Tool notes were checked in December 2026; free plans change often, so check limits, age requirements and privacy terms before classroom use.</p><span class="sig">Esen Metin</span></footer>
+
+<script>
+{
+const G=[
+// [term, category, definition, example, siatWeek]
+['Artificial intelligence (AI)','Basics','Computer systems that do tasks we usually link with human thinking, such as recognising speech, translating or writing text.','Spell-check, translation apps and chatbots all use AI.',1],
+['Generative AI','Basics','AI that produces new content (text, images, audio, video or code) in response to a prompt.','A chatbot writing a reading text; an image tool making a poster.',1],
+['Large language model (LLM)','Basics','A generative AI model trained on huge amounts of text to predict likely next words. It powers chatbots such as ChatGPT, Gemini and Claude.','',1],
+['Chatbot','Basics','An app you talk to in ordinary language. Most current chatbots run on an LLM.','',0],
+['Prompt','Basics','The instruction or question you give an AI tool. Clear context, task, level and format usually give better output.','',2],
+['Output','Basics','What the AI tool produces in response to a prompt. It is a draft to check, not a finished product.','',2],
+['Multimodal AI','Basics','AI that works with more than one kind of input or output, such as text, images, audio and video.','Uploading a photo of a worksheet and asking for an answer key.',0],
+['AI agent','Basics','An AI system that carries out multi-step tasks with some independence, such as searching, filling in forms or using other tools.','',0],
+['Super Intelligence (SI)','Basics','In SIAT materials, the term used for what most sources call AI, following current U.S. government usage. In AI research, “superintelligence” means a hypothetical AI far beyond human ability.','',1],
+['Artificial general intelligence (AGI)','Basics','A hypothetical AI that could match human ability across most tasks. Current tools are not AGI.','',0],
+['Training data','How it works','The text, images or other material a model learned from. Its gaps and biases shape what the model produces.','',1],
+['Token','How it works','A small chunk of text (a word or part of a word) that a language model reads and produces. Limits and prices are often counted in tokens.','',1],
+['Context window','How it works','How much text a model can take into account at once, including your prompt, uploaded files and the conversation so far.','Very long chats may “forget” early instructions.',0],
+['Knowledge cutoff','How it works','The date after which a model has no training data. Without web search it cannot know later events.','',0],
+['Machine learning','How it works','Ways of building AI in which a system learns patterns from examples instead of following hand-written rules.','',0],
+['Neural network','How it works','A model made of many connected layers of simple units, loosely inspired by the brain. LLMs are very large neural networks.','',0],
+['Parameters','How it works','The internal numbers a model adjusts during training. Large models have billions of them.','',0],
+['Fine-tuning','How it works','Extra training of an existing model on a smaller, focused set of examples to change its behaviour.','',0],
+['RLHF','How it works','Reinforcement learning from human feedback: people rate model answers, and the model is trained to prefer the highly rated ones.','',1],
+['System prompt','How it works','Hidden instructions set by the app or its builder that shape every answer, such as tone, rules and limits.','A custom tutor told “never give the answer, only hints”.',1],
+['Temperature','How it works','A setting that controls how predictable or varied the output is. Higher values give more varied, less consistent text.','',0],
+['Retrieval-augmented generation (RAG)','How it works','A method in which the tool first finds relevant documents and then writes its answer from them. It can reduce, but not remove, invented content.','NotebookLM answering only from the sources you upload.',0],
+['Hallucination','Risks and ethics','A confident but false output: an invented fact, quote, statistic or reference.','A citation that looks perfect but cannot be found anywhere.',4],
+['Bias','Risks and ethics','Systematic unfairness in output, often inherited from training data, such as stereotypes about gender, culture or accent.','',1],
+['Deepfake','Risks and ethics','AI-generated or altered image, audio or video that makes a real person appear to say or do something they did not.','',0],
+['Misinformation','Risks and ethics','False or misleading information. AI makes it faster to produce and harder to spot.','',1],
+["AI slop", "Risks and ethics", "Low-quality content made quickly and in bulk with AI, usually to attract clicks or fill space. Merriam-Webster’s word of the year for 2025.", "Junk e-books, fake news-style videos and bland, repetitive social media posts.", 0],
+["Slopaganda", "Risks and ethics", "AI slop used as propaganda: unwanted AI-generated content spread to shape political beliefs. Term from Klincewicz, Alfano and Fard (2025); Oxford’s word of the year for 2026.", "Near-identical AI images pushing one political message across many accounts.", 0],
+['Data privacy','Risks and ethics','Protecting personal data. Many AI tools may store or use what you type, so learners’ names, grades and personal details should stay out.','',2],
+['Copyright','Risks and ethics','Rights over creative work. Who owns AI output, and whether training on protected work is allowed, are still debated and differ by country.','',0],
+['Transparency','Risks and ethics','Being open about when and how AI was used, so others can judge the result.','Telling learners which parts of a worksheet were AI-drafted.',2],
+['Explainability','Risks and ethics','How far people can understand why an AI system produced a given output. Large models are hard to explain.','',0],
+['Automation bias','Risks and ethics','The tendency to trust a machine’s output too much, even when it is wrong.','',2],
+['Over-reliance','Risks and ethics','Depending on AI for work you need to be able to do yourself, so the skill does not develop.','',1],
+['Cognitive offloading','Risks and ethics','Moving mental effort onto an external tool. Useful for routine work; harmful when the effort is the learning.','A calculator for sums vs AI writing a learner’s argument.',1],
+["Cognitive surrender", "Risks and ethics", "Accepting an AI answer in place of your own reasoning, often without noticing. Term from Shaw and Nave (Wharton, 2026); a working paper, not yet peer-reviewed.", "Offloading: using AI and still checking the answer. Surrender: the AI’s answer simply becomes yours.", 0],
+["AI brain fry", "Risks and ethics", "Mental fatigue from using or supervising more AI tools than one can handle. Term from a 2026 Boston Consulting Group survey reported in Harvard Business Review; not the same as burnout.", "Switching between several chatbots and checking each one’s output until it is hard to think clearly.", 0],
+['AI detector','Risks and ethics','A tool that claims to tell AI-written text from human text. Results are unreliable and can falsely accuse learners, especially non-native writers.','',0],
+['Prompt injection','Risks and ethics','Hidden text in a document or web page that tries to give an AI tool new instructions.','',0],
+['Jailbreak','Risks and ethics','A prompt designed to get around an AI tool’s safety rules.','',0],
+['AI literacy','In the classroom','The knowledge, skills, attitudes and ethical awareness needed to understand, use and judge AI.','',1],
+["AI fluency", "In the classroom", "Working with AI effectively, efficiently, ethically and safely. Dakan and Feller’s 4D framework (2025, with Anthropic) names four competencies: Delegation, Description, Discernment and Diligence.", "AI literacy is understanding AI; AI fluency is using it well in practice.", 0],
+['Human in the loop','In the classroom','A set-up in which a person checks, edits or approves AI output before it has an effect.','The teacher edits every AI-drafted comment before it reaches students.',2],
+['Prompt literacy','In the classroom','Knowing how to write, test and improve prompts, and how to judge what comes back.','',2],
+['Custom GPT / Gem','In the classroom','A chatbot set up with your own instructions and files for one job, such as a writing coach for one level.','',4],
+['AI tutor','In the classroom','A chatbot that guides a learner through a task, ideally by asking questions rather than giving answers.','',2],
+['Learner agency','In the classroom','Learners making their own choices and doing their own thinking. Good AI tasks protect it.','',2],
+['Academic integrity','In the classroom','Honest, original work and clear credit for help received, including help from AI.','',5],
+['AI disclosure statement','In the classroom','A short note saying which AI tools were used, for what, and what the person changed.','',5],
+['AI Assessment Scale (AIAS)','In the classroom','A five-level scale that tells learners how much AI use a task allows, from No AI to AI Exploration.','',5]
+];
+const F=[
+['UNESCO AI competency framework for teachers','UNESCO (2024)','Five areas of teacher competence: a human-centred mindset, the ethics of AI, AI foundations and applications, AI pedagogy, and AI for professional learning, each at three levels (acquire, deepen, create).','Planning your own professional development.'],
+['UNESCO guidance for generative AI in education','UNESCO (2023)','Policy advice on safe, human-centred use of generative AI, including data protection and an age limit for learners’ independent use of these tools.','Checking whether a classroom use is appropriate.'],
+['UNESCO Recommendation on the ethics of AI','UNESCO (2021)','Ten principles, including proportionality, safety, privacy, fairness, transparency, accountability and human oversight.','Discussing ethics with colleagues.'],
+['MEB Ethics Guide and YAZEK','MEB (2026)','The Turkish Ministry’s ethics guide for AI in education. YAZEK is its online system for declaring classroom AI applications in MEB schools.','Teachers in MEB schools.'],
+['The AI Iceberg','L. Furze','Three layers below the tools we see: the model (hallucination), the dataset (bias), and the wider data ocean (misinformation, privacy).','Explaining how AI works to learners.'],
+['AI literacy pyramid','Hibbert et al. (2024)','Four levels: understand AI, use and apply AI, analyse and evaluate AI, create with AI.','Setting AI literacy goals for a class.'],
+['SAMR','R. Puentedura','Substitution, augmentation, modification, redefinition: what technology changes in a task. Not a ladder to climb every lesson (Hamilton et al., 2016).','Judging what AI adds to an activity.'],
+['Bloom’s revised taxonomy','Anderson & Krathwohl (2001)','Remember, understand, apply, analyse, evaluate, create. With AI, ask who is doing the thinking at each level.','Designing tasks that keep thinking with learners.'],
+['AI Assessment Scale (AIAS)','Perkins, Roe & Furze (2024)','Five levels of allowed AI use: No AI, AI Planning, AI Collaboration, Full AI, AI Exploration. No level is “best”.','Telling learners what AI use a task allows.'],
+['Fusion Skills','Wilson & Daugherty (2024)','Intelligent interrogation, judgment integration and reciprocal apprenticing: human skills for working with AI. SIAT adds creative transformation.','Naming the human skills a task builds.'],
+['5+1 S prompting','AI for Education; +1 in SIAT','Set the scene, be specific, simplify language, structure the output, share feedback, plus set guardrails.','Writing a prompt for a lesson resource.'],
+['RACCCAA','Adapted in SIAT','Check output for relevance, accuracy, completeness, clarity, coherence, appropriateness and agency.','Judging AI output before using it.'],
+['BRIDGE checklist','U.S. Dept. of State, English Language Programs','Review a tool: does it build skills, reduce workload, feel intuitive, develop learning processes, get learners together, extend possibilities?','Choosing between tools.'],
+['ESA','J. Harmer','Engage, study, activate: a simple lesson shape for sequencing AI-made materials.','Planning a set of connected materials.'],
+['AI’s role in a task','SIAT','Tool, partner, opponent or mirror. The further from “tool”, the more thinking stays with the learner.','Redesigning a task.'],
+['Feed up, feed back, feed forward','Hattie & Timperley (2007)','Three questions for useful feedback: where am I going, how am I going, where to next?','Checking AI-drafted feedback.']
+];
+const T=[["ChatGPT", ["LLMs", "Lesson planning"], "General assistant for drafting texts, questions and examples; Study Mode guides learners step by step; voice mode for conversation.", "Free plan with usage limits.", "Check age rules; keep learner data out.", 1], ["Gemini", ["LLMs", "Lesson planning"], "Google’s assistant. Canvas builds simple interactive activities; Guided Learning explains step by step; Gems are custom assistants.", "Free with a Google account; Gemini in Google Classroom for school accounts.", "Limits depend on the model.", 1], ["NotebookLM", ["LLMs", "Images, audio & video", "Research"], "Answers only from sources you upload; makes study guides, audio and video overviews.", "Free with limits that reset over time.", "Video overviews can take 30+ minutes.", 1], ["Gemini Live / ChatGPT voice", ["Productive skills"], "Spoken conversation with a chatbot: role-plays, interviews, discussion.", "Free with limits.", "Set level and topic in the first message.", 1], ["Groovelit", ["Productive skills"], "Gamified writing practice: learners join with a code, write to a prompt and get instant scores and feedback.", "Free plan with many prompts.", "Designed for school-age writers.", 1], ["Diffit", ["Receptive skills", "Accessibility & differentiation"], "Turns a topic or link into a levelled text with questions.", "Free Basic plan; limits vary by source.", "Test before class.", 1], ["Kialo Edu", ["Critical thinking & creativity", "Communication & collaboration"], "Argument maps for structured debate: pros, cons and evidence.", "Free for teachers.", "Good for critical thinking at B1+.", 1], ["Snorkl", ["Formative assessment & feedback"], "Learners explain their thinking by voice and drawing; AI gives feedback.", "Free plan.", "", 1], ["Cathoven", ["Creating assessments", "Accessibility & differentiation"], "CEFR checker, level adaptor and question tools.", "A few free checks without an account.", "A level estimate, not a final judgment.", 1], ["Wordwall", ["Creating assessments"], "Makes quizzes, matching and word games from your word lists.", "Free: up to 5 activities.", "", 1], ["Padlet", ["Communication & collaboration", "Creating assessments"], "Shared boards for posts, comments and gallery walks; Padlet Arcade makes quiz games.", "Free plan: 3 boards; Arcade currently free.", "Set posting and privacy options.", 1], ["Goblin Tools", ["Accessibility & differentiation"], "Breaks tasks into steps, adjusts tone, estimates time; designed with neurodivergent users in mind.", "Free on the web.", "", 1], ["MagicSchool", ["Accessibility & differentiation", "Lesson planning"], "Many teacher tools: lesson plans, levelled texts, rubrics, feedback.", "Free teacher plan.", "Outputs can be generic.", 1], ["Canva AI", ["Images, audio & video", "Slide builders"], "AI image, text (Magic Write) and design features in Canva.", "Free for verified teachers.", "Check AI images for errors and stereotypes.", 1], ["Gamma", ["Slide builders"], "Builds slide decks and documents from a prompt.", "Free credits.", "Check every slide.", 1], ["Claude", ["LLMs", "Lesson planning"], "General assistant, strong on longer texts and careful editing; Skills let it follow saved instructions for repeated tasks.", "Free plan with usage limits.", "Keep learner data out.", 0], ["Perplexity", ["LLMs", "Research"], "Search assistant that shows its sources.", "Free plan with limits.", "Open the sources: summaries can still be wrong.", 0], ["ELSA Speak", ["Productive skills"], "Pronunciation app that scores sounds, words and stress.", "Free app with daily lesson limits; conversation features mostly paid.", "Feedback is based on a standard accent.", 0], ["Praktika", ["Productive skills"], "App with AI avatar tutors for guided speaking lessons.", "Free version: 3 avatars, limited practice, basic feedback.", "Premium is promoted heavily.", 0], ["Speaker Coach (PowerPoint)", ["Productive skills"], "Rehearse a presentation and get feedback on pace, pitch and filler words.", "Free in PowerPoint for the web.", "English and Spanish only.", 0], ["Grammarly", ["Productive skills"], "Grammar, clarity and tone suggestions for writing.", "Free basic version.", "Learners may accept changes without understanding them.", 0], ["Twee", ["Receptive skills"], "English-teaching tool for texts, questions, dialogues and vocabulary tasks.", "Free: about 20 text runs a month.", "Runs out quickly in group work.", 0], ["Brisk", ["Receptive skills", "Formative assessment & feedback", "Lesson planning"], "Chrome/Edge extension: change a text’s reading level, create resources, give feedback in Google Docs.", "Free Educator plan.", "Browser extension; 18+.", 0], ["ElevenLabs", ["Receptive skills", "Images, audio & video"], "Natural-sounding text-to-speech.", "Free: about 10 minutes a month; no commercial licence.", "Never clone real people’s voices.", 0], ["Heuristica", ["Critical thinking & creativity"], "Builds AI concept maps from a topic; turns them into flashcards, quizzes and notes.", "Free to start; paid plans.", "", 0], ["Parlay Ideas", ["Critical thinking & creativity", "Communication & collaboration"], "Written and spoken class discussions, with AI discussion prompts and participation tracking.", "Free plan.", "", 0], ["Mizou", ["Communication & collaboration"], "Custom chatbots for students set up by the teacher.", "Free plan with limits.", "Test as a student first.", 0], ["Curipod", ["Communication & collaboration", "Formative assessment & feedback", "Slide builders", "Lesson planning"], "Builds interactive lessons with polls and AI feedback on short answers.", "Free plan; AI feedback may be limited.", "Check feedback quality.", 0], ["SchoolAI", ["Communication & collaboration"], "Teacher-controlled AI spaces for students; teachers see the chats.", "Free teacher plan.", "Review the space’s instructions.", 0], ["Edpuzzle", ["Formative assessment & feedback"], "Adds questions and notes to videos; tracks who watched.", "Free plan with a limit on stored videos.", "", 0], ["Blooket", ["Creating assessments"], "Game-based quizzes; import questions from a spreadsheet.", "Free: unlimited sets, up to 60 players.", "", 0], ["Khanmigo", ["Accessibility & differentiation", "Lesson planning"], "Khan Academy’s AI tutor and teacher assistant.", "Free for teachers in many countries.", "Check availability in your country.", 0], ["NaturalReader", ["Accessibility & differentiation"], "Reads text and documents aloud.", "Free version with limits.", "", 0], ["Chalkie", ["Accessibility & differentiation", "Lesson planning", "Slide builders"], "Generates lesson slides, activities and worksheets from a topic.", "Free plan; Pro adds unlimited lessons.", "Review slides and images before use.", 0], ["Eduaide.ai", ["Accessibility & differentiation", "Formative assessment & feedback", "Lesson planning"], "Resource, lesson and rubric generator.", "Free plan with limits.", "Edit rubric wording for learners.", 0], ["Nano Banana (Gemini image)", ["Images, audio & video"], "Google’s image generation and editing model, used inside Gemini.", "Free with limits in Gemini.", "Label AI-made images.", 0], ["Napkin", ["Images, audio & video", "Slide builders"], "Turns text into diagrams and visuals.", "Free plan.", "", 0], ["Research Rabbit", ["Research"], "Finds and maps related research.", "Free.", "", 0], ["Mentimeter", ["Communication & collaboration"], "Live polls, word clouds and quizzes.", "Free plan with participant limits.", "", 0], ["TTSMaker", ["Receptive skills", "Images, audio & video"], "Turns text into speech with many voices.", "Free: about 20,000 characters a week.", "", 0]];
+const C=[
+['Before I use AI in a lesson','A two-minute check of purpose and risk.',['I know the learning goal, and AI serves it.','I know who does the thinking: the learner, not the tool.','I have considered a non-AI option.','No personal learner data goes into the tool.','The tool suits my learners’ age and the school’s rules.','I will tell learners how AI is used, and how much use is allowed (AIAS level).']],
+['Prompt check (5+1 S)','Before you press enter.',['Scene set: role, learners, goal.','Task is specific: topic, length, steps.','Language level is stated (e.g. B1).','Output format is described.','I am ready to give feedback and ask for a revision.','Guardrails added: what the tool must not do.']],
+['Output check (RACCCAA)','Before you use what AI produced.',['Relevant: it matches what I asked.','Accurate: facts, language and references checked.','Complete: nothing I asked for is missing.','Clear: the language suits my learners.','Coherent: it is logical and easy to follow.','Appropriate: culturally and pedagogically suitable.','Agency: I made the decisions, not the tool.']],
+['Before I share AI-made material','Final check before learners see it.',['Facts, names, dates and quotes verified.','Level checked for my learners.','No stereotypes or one-sided views.','Images checked for errors and bias.','I changed what needed changing.','AI use disclosed where appropriate.']],
+['Protecting learner privacy','What stays out of AI tools.',['No full names, ID numbers or contact details.','No grades, health, family or personal stories.','Learner work anonymised before pasting.','I know whether the tool stores or trains on data.','Learners use accounts only where the age rules allow.']],
+['Rubric red-flag check','Use it on any rubric, human- or AI-drafted.',['Criteria are specific and observable (not just “good”).','Levels do not overlap.','It assesses learning, not length or format.','It matches the task’s goal.','AI wording reviewed and simplified.','It fits my learners’ level.','Two colleagues would give the same score.']],
+['Tool review (BRIDGE)','Before adopting a new tool.',['Builds language skills, not just output.','Reduces my workload.','Intuitive for me and my learners.','Develops learning processes (thinking, drafting, revising).','Gets learners together.','Extends what I could do alone.']],
+['AI-drafted lesson plan check','Before you teach a plan an AI tool drafted.',['The aim is mine and fits my syllabus.','Timings are realistic for my class.','Instructions are clear and at my learners’ level.','Activities match my learners’ age, interests and context.','Learners do the thinking in the main stage.','Materials are checked for accuracy and bias.','There is a plan B if the tech fails.']],
+['Feedback check','For your own or AI-drafted feedback.',['It names the goal (feed up).','It says where the work is now (feed back).','It gives one clear next step (feed forward).','It is kind, specific and helpful.','It leaves some repair to the learner.']]
+];
+const M=[["5+1 S", "AI for Education’s 5S model; “+1 Set guardrails” added in SIAT", [["S", "Set the scene", "Who are my learners, what is their level, and what is the goal?"], ["S", "Be specific", "What exactly should the tool do: topic, length, steps?"], ["S", "Simplify language", "At what level should the language be?"], ["S", "Structure the output", "What should the result look like: a table, a dialogue, questions with a key?"], ["S", "Share feedback", "What will I ask the tool to change after the first draft?"], ["+1", "Set guardrails", "What must the tool not do: invent facts, name real people, give answers?"]]], ["RTF", "A short, widely shared practitioner model; good for a first try", [["R", "Role", "Who should the tool act as?"], ["T", "Task", "What should it do?"], ["F", "Format", "In what form should the answer come?"]]], ["PARTS", "Google for Education, ‘How to write a prompt’ (2024). Some guides render A as ‘Act’", [["P", "Persona", "Who should the tool be?"], ["A", "Aim", "What do I want to achieve?"], ["R", "Recipients", "Who is the output for?"], ["T", "Theme", "What topic, tone and style?"], ["S", "Structure", "What format and length?"]]], ["SPARK", "Dr. Sabba Quidwai, Designing Schools", [["S", "Situation", "What is the context?"], ["P", "Problem", "What needs solving?"], ["A", "Aspiration", "What is the goal behind it?"], ["R", "Results", "What exactly should come out?"], ["K", "Kismet", "Where do I leave room for a creative surprise?"]]], ["CO-STAR", "Widely shared practitioner model for longer, detailed prompts", [["C", "Context", "What background does the tool need?"], ["O", "Objective", "What is the task?"], ["S", "Style", "Whose writing style, or what kind of text?"], ["T", "Tone", "Formal, friendly, encouraging?"], ["A", "Audience", "Who will read or use it?"], ["R", "Response", "What format should the answer take?"]]]];
+const LINKS=[
+['UNESCO: AI competency framework for teachers (2024)','https://www.unesco.org/en/articles/ai-competency-framework-teachers'],
+['UNESCO: Guidance for generative AI in education and research (2023)','https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research'],
+['The AI Iceberg (L. Furze)','https://iceberg.leonfurze.com/'],
+['AI Assessment Scale (aiassessmentscale.com)','https://aiassessmentscale.com/'],
+['Bloom’s taxonomy revisited (Oregon State Ecampus)','https://ecampus.oregonstate.edu/faculty/artificial-intelligence-tools/blooms-taxonomy-revisited/'],
+['MEB YAZEK ethics declaration system','https://yazek.meb.gov.tr'],
+['SIAT Week 3 Padlet (course board)','https://padlet.com/esenmetinsn/siat-ii-week-3-our-teaching-menu-s0263lj4z6olgdtkqwdv'],
+['Game: Two Teachers, One Rubric','https://claude.ai/artifact/MGJ5UZ8uZu47bJYzEvw9Kh']
+];
+const TABS=[['glossary','Glossary'],['frameworks','Frameworks'],['tools','Fab 40'],['checklists','Checklists'],['prompts','Prompt models'],['links','Links']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={tab:'glossary',q:'',gcat:'All',tjob:'All',ticks:{}};
+try{const s=JSON.parse(localStorage.getItem('siat-toolbox-ticks')||'{}');if(s&&typeof s==='object')st.ticks=s}catch(e){}
+const save=()=>{try{localStorage.setItem('siat-toolbox-ticks',JSON.stringify(st.ticks))}catch(e){}};
+const tabsEl=document.getElementById('tabs'),view=document.getElementById('view'),q=document.getElementById('q');
+const hit=(...parts)=>!st.q||parts.join(' ').toLowerCase().includes(st.q);
+const wk=n=>n?`<span class="tag p">SIAT Week ${n}</span>`:'';
+function drawTabs(){
+ tabsEl.innerHTML=TABS.map(([id,l])=>`<button role="tab" id="t-${id}" aria-selected="${st.tab===id}" data-tab="${id}" type="button">${l}</button>`).join('');
+}
+function chips(list,cur,key){return `<div class="chips">${list.map(c=>`<button type="button" data-${key}="${esc(c)}" aria-pressed="${cur===c}">${esc(c)}</button>`).join('')}</div>`}
+function draw(){
+ drawTabs();
+ let h='';
+ if(st.tab==='glossary'){
+  const cats=['All',...new Set(G.map(g=>g[1]))];
+  const L=G.filter(g=>(st.gcat==='All'||g[1]===st.gcat)&&hit(g[0],g[2],g[3])).sort((a,b)=>a[0].localeCompare(b[0]));
+  h=`<h2>Glossary</h2><p class="lead">General AI terms in plain language, grouped by theme. Pink tags show where a term comes up in SIAT.</p>${chips(cats,st.gcat,'gcat')}
+  <p class="count">${L.length} term${L.length===1?'':'s'}</p>
+  <div class="grid">${L.map(g=>`<article class="card"><h3>${esc(g[0])}</h3><p>${esc(g[2])}</p>${g[3]?`<p class="ex">Example: ${esc(g[3])}</p>`:''}<span class="tag">${esc(g[1])}</span>${wk(g[4])}</article>`).join('')||'<p class="empty">No terms match your search.</p>'}</div>`;
+ } else if(st.tab==='frameworks'){
+  const L=F.filter(f=>hit(...f));
+  h=`<h2>Frameworks at a glance</h2><p class="lead">Policy frameworks and classroom models that help you decide when and how to use AI.</p>
+  <div class="grid">${L.map(f=>`<article class="card"><h3>${esc(f[0])}</h3><p>${esc(f[2])}</p><p class="ex">Useful for: ${esc(f[3])}</p><p class="src">Source: ${esc(f[1])}</p></article>`).join('')||'<p class="empty">No frameworks match your search.</p>'}</div>`;
+ } else if(st.tab==='tools'){
+  const jobs=['All','★ Start here',...new Set(T.flatMap(t=>t[1]))];
+  const L=T.filter(t=>(st.tjob==='All'||(st.tjob==='★ Start here'?t[5]:t[1].includes(st.tjob)))&&hit(t[0],t[1].join(' '),t[2],t[3],t[4]));
+  h=`<h2>Fab 40: tools worth knowing (December 2026)</h2><p class="lead">Forty established, teacher-friendly tools with a usable free plan, selected from the SIAT list of common tools. New to AI? Begin with the ★ Start here picks. Suggestions, not endorsements; free plans change often.</p>${chips(jobs,st.tjob,'tjob')}
+  <p class="count">${L.length} tool${L.length===1?'':'s'}</p>
+  <div class="grid">${L.map(t=>`<article class="card"><h3>${t[5]?'<span style="color:var(--pink)" aria-label="Start here">★ </span>':''}${esc(t[0])}</h3><p>${esc(t[2])}</p>${t[3]?`<p class="ex"><b>Free plan:</b> ${esc(t[3])}</p>`:''}${t[4]?`<p class="ex"><b>Watch:</b> ${esc(t[4])}</p>`:''}${t[1].map(j=>`<span class="tag">${esc(j)}</span>`).join('')}</article>`).join('')||'<p class="empty">No tools match your search.</p>'}</div>`;
+ } else if(st.tab==='checklists'){
+  const L=C.map((c,i)=>[c,i]).filter(([c])=>hit(c[0],c[1],c[2].join(' ')));
+  h=`<h2>Checklists</h2><p class="lead">Tick as you go. Ticks are saved only in this browser, on this device.</p>
+  <div class="grid">${L.map(([c,i])=>{const done=c[2].filter((_,k)=>st.ticks[i+'-'+k]).length;
+   return `<section class="ck"><h3>${esc(c[0])}</h3><p class="why">${esc(c[1])}</p>${c[2].map((it,k)=>`<label><input type="checkbox" data-ck="${i}-${k}" ${st.ticks[i+'-'+k]?'checked':''}><span>${esc(it)}</span></label>`).join('')}
+   <div class="bar"><i style="width:${done/c[2].length*100}%"></i></div><div class="row"><span>${done} of ${c[2].length}</span><button type="button" data-clear="${i}">Clear</button></div></section>`}).join('')||'<p class="empty">No checklists match your search.</p>'}</div>`;
+ } else if(st.tab==='prompts'){
+  const L=M.filter(m=>hit(m[0],m[1],m[2].flat().join(' ')));
+  h=`<h2>Prompt models</h2><p class="lead">Models, not ready-made prompts. Pick one, answer each question for your own class, then write the prompt in your own words. Afterwards, check the output with the RACCCAA checklist and revise.</p>
+  <div class="grid">${L.map(m=>`<article class="card"><h3>${esc(m[0])}</h3><p class="src" style="margin:0 0 8px">${esc(m[1])}</p>${m[2].map(e=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)"><b style="flex:none;min-width:30px;height:30px;border-radius:15px;display:grid;place-items:center;background:var(--navy);color:#fff;font-size:13px;padding:0 6px">${esc(e[0])}</b><span><b>${esc(e[1])}</b><br><span style="color:var(--soft);font-size:14.5px">${esc(e[2])}</span></span></div>`).join('')}</article>`).join('')||'<p class="empty">No prompt models match your search.</p>'}</div>`;
+ } else {
+  const L=LINKS.filter(l=>hit(...l));
+  h=`<h2>Links</h2><p class="lead">Sources behind the toolbox and the SIAT course pages.</p>
+  <div class="grid links">${L.map(l=>`<article class="card"><h3>${esc(l[0])}</h3><a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[1])}</a></article>`).join('')||'<p class="empty">No links match your search.</p>'}</div>`;
+ }
+ view.innerHTML=h;
+}
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;st.tab=b.dataset.tab;draw();document.getElementById('t-'+st.tab).focus()});
+tabsEl.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=TABS.findIndex(t=>t[0]===st.tab);const n=(i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length;st.tab=TABS[n][0];draw();document.getElementById('t-'+st.tab).focus()});
+view.addEventListener('click',e=>{
+ const g=e.target.closest('[data-gcat]'),t=e.target.closest('[data-tjob]'),cl=e.target.closest('[data-clear]');
+ if(g){st.gcat=g.dataset.gcat;draw();return}
+ if(t){st.tjob=t.dataset.tjob;draw();return}
+ if(cl){const i=cl.dataset.clear;Object.keys(st.ticks).forEach(k=>{if(k.startsWith(i+'-'))delete st.ticks[k]});save();draw();return}
+});
+view.addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(!c)return;if(c.checked)st.ticks[c.dataset.ck]=1;else delete st.ticks[c.dataset.ck];save();const y=window.scrollY;draw();window.scrollTo(0,y)});
+let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=q.value.trim().toLowerCase();
+ if(st.q){const counts={glossary:G.filter(g=>hit(g[0],g[2],g[3])).length,frameworks:F.filter(f=>hit(...f)).length,tools:T.filter(t=>hit(t[0],t[1].join(' '),t[2],t[3],t[4])).length,checklists:C.filter(c=>hit(c[0],c[1],c[2].join(' '))).length,prompts:M.filter(m=>hit(m[0],m[1],m[2].flat().join(' '))).length,links:LINKS.filter(l=>hit(...l)).length};
+  if(!counts[st.tab]){const f=TABS.find(t=>counts[t[0]]);if(f)st.tab=f[0]}
+  st.gcat='All';st.tjob='All';}
+ draw()},150)});
+draw();
+}
+</script>
+</body>
+</html>
